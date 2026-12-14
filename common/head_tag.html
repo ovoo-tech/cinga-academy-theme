@@ -1,0 +1,8 @@
+<script>
+  // Seçilen aydınlık/karanlık mod ilk boyamadan önce uygulanır (kayıt yoksa işletim sistemi
+  // tercihi CSS'te `prefers-color-scheme` ile geçerlidir). Anahtar yalnız bu sitenindir.
+  try {
+    var m = localStorage.getItem("cinga-academy-theme");
+    if (m === "dark" || m === "light") document.documentElement.classList.add("cinga-" + m);
+  } catch (e) {}
+</script>

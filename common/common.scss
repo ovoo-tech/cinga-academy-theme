@@ -1,0 +1,425 @@
+// Cinga görünümü (Discourse tema bileşeni). Kaynak: Cinga_Admin web/ - `.landing` paleti
+// (src/index.css), Geist yazı tipi, logo (src/components/brand.tsx), yuvarlak (pill) düğmeler,
+// turuncu tek vurgu. Yalnız görünüm: Discourse'un işlevi, şablonları ve bileşenleri değişmez.
+//
+// Nasıl çalışır: Discourse'un renk şeması değişkenlerini (--primary, --secondary, --tertiary ...)
+// ve ondan türeyen tonları `html` üzerinde yeniden tanımlarız; hangi renk şeması seçili olursa
+// olsun Cinga paleti geçerli olur. Karanlık mod: işletim sistemi tercihi, ya da üst barın düğmesiyle
+// seçilen `html.cinga-dark` / `html.cinga-light` (localStorage `cinga-academy-theme`).
+
+// --- Yazı tipi (Geist, SIL OFL; assets/GEIST-OFL.txt) -------------------------------------------
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url($geist-latin) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url($geist-latin-ext) format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+// --- Palet -------------------------------------------------------------------------------------
+// Açık: --l-bg #f3f2ef, --l-panel #eae8e3, --l-inset #e1ded8, --l-fg #252322, --l-muted #77726b
+// Koyu: --l-bg #151413, --l-panel #1d1c1a, --l-inset #262422, --l-fg #efede8, --l-muted #9a958d
+// Vurgu --l-accent #f39229 (logodaki turuncu); başarı --l-ok; hata panelin --destructive değeri.
+$accent: #f39229;
+
+// Ton basamakları: `p` yüzdesi öndeki renkten, kalanı zeminden (Discourse'un kendi 50..900 ölçeği)
+$steps: (50: 3%, 100: 6%, 200: 10%, 300: 20%, 400: 31%, 500: 42%, 600: 52%, 700: 64%, 800: 72%, 900: 86%);
+
+@mixin mix-var($name, $from, $pct, $to) {
+  --#{$name}: color-mix(in srgb, var(--#{$from}) #{$pct}, var(--#{$to}));
+}
+
+@mixin cinga-palette($dark, $fg, $fg-rgb, $bg, $bg-rgb, $panel, $panel-rgb, $inset, $inset-rgb, $muted, $danger, $success) {
+  color-scheme: if($dark, dark, light);
+  --scheme-type: #{if($dark, dark, light)};
+
+  // Discourse'un temel renkleri
+  --primary: #{$fg};
+  --secondary: #{$bg};
+  --tertiary: #{$fg};
+  --quaternary: #{$accent};
+  --header_background: #{$bg};
+  --header_primary: #{$fg};
+  --highlight: color-mix(in srgb, #{$accent} 30%, #{$bg});
+  --danger: #{$danger};
+  --success: #{$success};
+  --primary-rgb: #{$fg-rgb};
+  --secondary-rgb: #{$bg-rgb};
+  --tertiary-rgb: #{$fg-rgb};
+  --header_background-rgb: #{$bg-rgb};
+  --primary-low-rgb: #{$inset-rgb};
+  --primary-very-low-rgb: #{$panel-rgb};
+  --highlight-rgb: #{if($dark, "92, 62, 24", "249, 215, 168")};
+  --success-rgb: #{if($dark, "127, 183, 118", "93, 154, 85")};
+  --always-black-rgb: 0, 0, 0;
+
+  // Yüzeyler: sayfa = bg, kart/panel = panel, kenar/ayırıcı = inset
+  --primary-very-low: #{$panel};
+  --primary-low: #{$inset};
+  --primary-low-mid: color-mix(in srgb, var(--primary) 31%, var(--secondary));
+  --primary-medium: #{$muted};
+  --primary-high: color-mix(in srgb, var(--primary) 72%, var(--secondary));
+  --primary-very-high: color-mix(in srgb, var(--primary) 86%, var(--secondary));
+  @each $step, $pct in $steps {
+    @include mix-var("primary-#{$step}", "primary", $pct, "secondary");
+  }
+  --primary-50: #{$panel};
+  --primary-200: #{$inset};
+
+  --header_primary-low: color-mix(in srgb, var(--header_primary) 20%, var(--header_background));
+  --header_primary-low-mid: color-mix(in srgb, var(--header_primary) 40%, var(--header_background));
+  --header_primary-medium: #{$muted};
+  --header_primary-high: color-mix(in srgb, var(--header_primary) 72%, var(--header_background));
+  --header_primary-very-high: color-mix(in srgb, var(--header_primary) 86%, var(--header_background));
+
+  --secondary-low: color-mix(in srgb, var(--secondary) 20%, var(--primary));
+  --secondary-medium: color-mix(in srgb, var(--secondary) 45%, var(--primary));
+  --secondary-high: color-mix(in srgb, var(--secondary) 65%, var(--primary));
+  --secondary-very-high: color-mix(in srgb, var(--secondary) 93%, var(--primary));
+
+  // Birincil düğme / bağlantı rengi = metin rengi (Cinga'da dolu düğme fg zemin, bg yazı); tonlar nötr
+  --tertiary-very-low: color-mix(in srgb, var(--tertiary) 4%, var(--secondary));
+  --tertiary-low: color-mix(in srgb, var(--tertiary) 10%, var(--secondary));
+  --tertiary-medium: color-mix(in srgb, var(--tertiary) 45%, var(--secondary));
+  --tertiary-high: color-mix(in srgb, var(--tertiary) 65%, var(--secondary));
+  --tertiary-hover: color-mix(in srgb, var(--tertiary) 85%, var(--secondary));
+  --tertiary-25: color-mix(in srgb, var(--tertiary) 2%, var(--secondary));
+  @each $step, $pct in $steps {
+    @include mix-var("tertiary-#{$step}", "tertiary", $pct, "secondary");
+  }
+  --quaternary-low: color-mix(in srgb, var(--quaternary) 30%, var(--secondary));
+
+  --highlight-bg: color-mix(in srgb, var(--highlight) 45%, var(--secondary));
+  --highlight-low: color-mix(in srgb, var(--highlight) 45%, var(--secondary));
+  --highlight-medium: color-mix(in srgb, var(--highlight) 70%, var(--secondary));
+  --highlight-high: var(--quaternary);
+
+  --danger-low: color-mix(in srgb, var(--danger) 14%, var(--secondary));
+  --danger-low-mid: color-mix(in srgb, var(--danger) 55%, var(--secondary));
+  --danger-medium: var(--danger);
+  --danger-hover: color-mix(in srgb, var(--danger) 80%, var(--primary));
+  --success-very-low: color-mix(in srgb, var(--success) 8%, var(--secondary));
+  --success-low: color-mix(in srgb, var(--success) 16%, var(--secondary));
+  --success-medium: color-mix(in srgb, var(--success) 55%, var(--secondary));
+  --success-hover: color-mix(in srgb, var(--success) 80%, var(--primary));
+
+  --d-hover: #{$panel};
+  --d-selected: #{$inset};
+  --d-selected-hover: color-mix(in srgb, #{$inset} 85%, var(--primary));
+  --d-selected-text-color: var(--primary);
+  --blend-primary-secondary-5: color-mix(in srgb, var(--primary) 5%, var(--secondary));
+  --inline-code-bg: #{$panel};
+  --hljs-bg: #{$panel};
+
+  // "açık-ya-da-koyu" bileşik değişkenleri: açıkta ilk ad, koyuda ikinci ad geçerli
+  --primary-med-or-secondary-med: #{if($dark, var(--secondary-medium), var(--primary-medium))};
+  --primary-med-or-secondary-high: #{if($dark, var(--secondary-high), var(--primary-medium))};
+  --primary-high-or-secondary-low: #{if($dark, var(--secondary-low), var(--primary-high))};
+  --primary-low-mid-or-secondary-high: #{if($dark, var(--secondary-high), var(--primary-low-mid))};
+  --primary-low-mid-or-secondary-low: #{if($dark, var(--secondary-low), var(--primary-low-mid))};
+  --primary-or-primary-low-mid: #{if($dark, var(--primary-low-mid), var(--primary))};
+  --highlight-low-or-medium: #{if($dark, var(--highlight-medium), var(--highlight-low))};
+  --tertiary-or-tertiary-low: #{if($dark, var(--tertiary-low), var(--tertiary))};
+  --tertiary-low-or-tertiary-high: #{if($dark, var(--tertiary-high), var(--tertiary-low))};
+  --tertiary-med-or-tertiary: #{if($dark, var(--tertiary), var(--tertiary-medium))};
+  --secondary-or-primary: #{if($dark, var(--primary), var(--secondary))};
+  --tertiary-or-white: #{if($dark, #fff, var(--tertiary))};
+}
+
+@mixin cinga-light {
+  @include cinga-palette(
+    false, #252322, "37, 35, 34", #f3f2ef, "243, 242, 239", #eae8e3, "234, 232, 227",
+    #e1ded8, "225, 222, 216", #77726b, oklch(0.577 0.245 27.325), #5d9a55
+  );
+  --cinga-line: rgb(37 35 34 / 0.12);
+}
+
+@mixin cinga-dark {
+  @include cinga-palette(
+    true, #efede8, "239, 237, 232", #151413, "21, 20, 19", #1d1c1a, "29, 28, 26",
+    #262422, "38, 36, 34", #9a958d, oklch(0.704 0.191 22.216), #7fb776
+  );
+  --cinga-line: rgb(239 237 232 / 0.13);
+}
+
+// `html` + `:root`: Discourse'un renk şeması dosyasındaki `:root` kuralından daha özgül,
+// yani yüklenme sırasından bağımsız olarak kazanır.
+html:root {
+  @include cinga-light;
+}
+@media (prefers-color-scheme: dark) {
+  html:root:not(.cinga-light) {
+    @include cinga-dark;
+  }
+}
+html.cinga-light:root {
+  @include cinga-light;
+}
+html.cinga-dark:root {
+  @include cinga-dark;
+}
+
+// --- Genel görünüm -----------------------------------------------------------------------------
+html:root {
+  --font-family: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --heading-font-family: var(--font-family);
+  --d-border-radius: 0.625rem;
+  --d-border-radius-large: 0.9rem;
+  --d-input-border-radius: 0.625rem;
+  --d-button-border-radius: 9999px;
+  --cinga-accent: #{$accent};
+  --cinga-wrap: 1200px;
+}
+
+body {
+  font-family: var(--font-family);
+  font-feature-settings: "ss01";
+}
+
+// Bağlantılar metin renginde; vurgu rengi (turuncu) yalnız altçizgide
+.cooked a:not(.mention):not(.hashtag-cooked):not(.lightbox):not(.anchor),
+.topic-body .cooked a:not(.mention):not(.hashtag-cooked):not(.lightbox):not(.anchor) {
+  text-decoration: underline;
+  text-decoration-color: var(--cinga-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline-color: var(--cinga-accent);
+}
+
+// Discourse'un kendi başlığı: logo (eski, koyu zemin için beyaz) Cinga barıyla çakışır ve
+// aydınlık zeminde görünmez; ana sayfa bağlantısı barda ("Akademi") durur. Arama, giriş,
+// bildirim, menü yerinde kalır.
+.d-header-wrap .d-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--cinga-line);
+}
+.d-header-wrap .d-header .title {
+  display: none;
+}
+
+// --- Üst bar -----------------------------------------------------------------------------------
+.cinga-wrap {
+  margin: 0 auto;
+  width: 100%;
+  max-width: var(--cinga-wrap);
+  padding: 0 1.25rem;
+  box-sizing: border-box;
+}
+
+.cinga-bar {
+  background: var(--secondary);
+  color: var(--primary);
+  border-bottom: 1px solid var(--cinga-line);
+  font-family: var(--font-family);
+
+  .cinga-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 3.5rem;
+  }
+
+  a,
+  button {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.cinga-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  color: var(--primary);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.cinga-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  a {
+    flex: none;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: var(--primary-medium);
+    transition: color 0.15s, background-color 0.15s;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--primary);
+      background: var(--primary-very-low);
+    }
+
+    &.cinga-current {
+      color: var(--primary);
+      font-weight: 500;
+      box-shadow: inset 0 -2px 0 var(--cinga-accent);
+      border-radius: 0;
+      padding-inline: 0.5rem;
+      margin-inline: 0.25rem;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+  }
+}
+
+.cinga-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.cinga-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem;
+  min-width: 2rem;
+  justify-content: center;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--primary-medium) !important;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+
+  &:hover {
+    color: var(--primary) !important;
+    background: var(--primary-very-low);
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Mod düğmesi: aydınlıkta ay (karanlığa geç), karanlıkta güneş (aydınlığa geç)
+.cinga-icon-sun {
+  display: none;
+}
+html.cinga-dark .cinga-icon-moon {
+  display: none;
+}
+html.cinga-dark .cinga-icon-sun {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.cinga-light) .cinga-icon-moon {
+    display: none;
+  }
+  html:not(.cinga-light) .cinga-icon-sun {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .cinga-bar .cinga-wrap {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+  }
+  .cinga-brand span {
+    display: none;
+  }
+  #cinga-lang span {
+    display: none;
+  }
+  // Menü dar ekranda yana kayar; sağ kenardaki solma kaydırılabildiğini belli eder
+  .cinga-nav {
+    padding-right: 1.5rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+  }
+}
+
+// --- Alt bilgi ---------------------------------------------------------------------------------
+.cinga-footer {
+  background: var(--primary-very-low);
+  color: var(--primary);
+  border-top: 1px solid var(--cinga-line);
+  padding: 2rem 0;
+  font-family: var(--font-family);
+
+  .cinga-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.15s;
+
+    &:hover {
+      color: var(--primary-medium);
+    }
+  }
+}
+
+.cinga-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.cinga-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+}
+
+.cinga-copy {
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--cinga-line);
+  font-size: 0.8125rem;
+  color: var(--primary-medium);
+}

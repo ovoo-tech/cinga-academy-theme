@@ -1,0 +1,12 @@
+{
+  "name": "Cinga",
+  "component": true,
+  "about_url": "https://cinga.com.tr",
+  "license_url": "https://cinga.com.tr",
+  "authors": "Ovoo Teknoloji A.Ş.",
+  "minimum_discourse_version": "2026.1.0",
+  "assets": {
+    "geist-latin": "assets/geist-latin-wght-normal.woff2",
+    "geist-latin-ext": "assets/geist-latin-ext-wght-normal.woff2"
+  }
+}
